@@ -1,6 +1,8 @@
 """Stockage SQLite du journal de brisage."""
 
+import os
 import sqlite3
+import sys
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -11,7 +13,17 @@ import numpy as np
 from brisage.parsing import Purchase
 from brisage.vision.hdv import LOT_SIZES, RuneQuote
 
-DEFAULT_DB_PATH = Path.home() / "Library" / "Application Support" / "Brisage" / "brisage.db"
+
+def _data_dir() -> Path:
+    """Dossier des données de l'application, à l'emplacement habituel du système."""
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / "Brisage"
+    if sys.platform == "win32":
+        return Path(os.environ.get("APPDATA") or Path.home() / "AppData" / "Roaming") / "Brisage"
+    return Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "Brisage"
+
+
+DEFAULT_DB_PATH = _data_dir() / "brisage.db"
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS journal_entries (

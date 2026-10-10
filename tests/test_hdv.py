@@ -1,4 +1,3 @@
-import sys
 from pathlib import Path
 
 import pytest
@@ -13,7 +12,6 @@ VI = RuneQuote("Rune Vi", 163, {1: 116, 10: 1582, 100: 15938, 1000: 159998})
 CRI = RuneQuote("Rune Cri", 2443, {1: 2307, 10: 23043, 100: 238967, 1000: 2399994})
 
 
-@pytest.mark.skipif(sys.platform != "darwin", reason="Apple Vision requis")
 @pytest.mark.parametrize(
     "fixture, expected",
     [("hdv_rune_vi.png", VI), ("hdv_rune_cri.png", CRI)],  # Cri : lot de 1 000 en rouge
@@ -26,7 +24,6 @@ def test_read_purchase_window(fixture, expected, scale):
     assert read_purchase_window(image) == expected
 
 
-@pytest.mark.skipif(sys.platform != "darwin", reason="Apple Vision requis")
 def test_other_windows_are_ignored():
     with Image.open(FIXTURES / "concassage_1.png") as img:
         assert read_purchase_window(img) is None

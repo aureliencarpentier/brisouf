@@ -1,7 +1,6 @@
 """Test de bout en bout de l'interface, sans affichage."""
 
 import os
-import sys
 from pathlib import Path
 
 import pytest
@@ -29,7 +28,6 @@ def app():
     return QApplication.instance() or QApplication([])
 
 
-@pytest.mark.skipif(sys.platform != "darwin", reason="Apple Vision requis")
 def test_image_to_journal(app, tmp_path):
     db = Database(":memory:")
     window = MainWindow(db, _settings(tmp_path))
@@ -51,7 +49,6 @@ def test_image_to_journal(app, tmp_path):
     assert tab.table.rowCount() == 0
 
 
-@pytest.mark.skipif(sys.platform != "darwin", reason="Apple Vision requis")
 def test_several_overlapping_screenshots(app, tmp_path):
     tab = MainWindow(Database(":memory:"), _settings(tmp_path)).purchases_tab
     with Image.open(FIXTURE) as img:
@@ -74,7 +71,6 @@ RUNES = ["Rune Fo", "Rune Sa", "Rune Ine", "Rune Ré Neutre", "Rune Ré Air", "R
 PRICES = [1000, 200, 300, 50, 60, 70]
 
 
-@pytest.mark.skipif(sys.platform != "darwin", reason="Apple Vision requis")
 def test_brisage_learn_save_and_assign(app, tmp_path):
     from brisage.ui.brisage_tab import _PRICE, _RUNE
 
@@ -123,7 +119,6 @@ def test_brisage_learn_save_and_assign(app, tmp_path):
     assert journal.results_table.rowCount() == 0
 
 
-@pytest.mark.skipif(sys.platform != "darwin", reason="Apple Vision requis")
 def test_same_item_broken_three_times(app, tmp_path):
     from brisage.ui.brisage_tab import _PRICE, _RUNE
 
@@ -157,7 +152,6 @@ def test_same_item_broken_three_times(app, tmp_path):
     assert journal.table.item(0, 5).text() == "102 % (102–103)"
 
 
-@pytest.mark.skipif(sys.platform != "darwin", reason="Apple Vision requis")
 def test_prices_from_hdv_window(app, tmp_path, monkeypatch):
     from brisage.ui import sound
     from brisage.vision.hdv import PRICE_MODES

@@ -6,10 +6,12 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "numpy>=2.5.3",
-    "ocrmac>=1.0.1",
+    "ocrmac>=1.0.1; sys_platform == 'darwin'",
     "opencv-python-headless>=5.0.0.93",
     "pillow>=12.3.0",
     "pyside6>=6.11.2",
+    "rapidocr>=3.10.0; sys_platform != 'darwin'",
+    "onnxruntime>=1.31.0; sys_platform != 'darwin'",
 ]
 
 [project.scripts]

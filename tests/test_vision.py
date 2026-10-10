@@ -1,5 +1,4 @@
 import sqlite3
-import sys
 from pathlib import Path
 
 import pytest
@@ -8,8 +7,6 @@ from PIL import Image
 from brisage.db import Database
 from brisage.vision.concassage import analyze
 from brisage.vision.library import RuneLibrary
-
-pytestmark = pytest.mark.skipif(sys.platform != "darwin", reason="Apple Vision requis")
 
 FIXTURE = Path(__file__).parent / "fixtures" / "concassage_1.png"
 # Huit runes sur deux lignes pour un seul objet ; la rune verte n'affiche pas de quantité.

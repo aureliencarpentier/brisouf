@@ -129,10 +129,13 @@ Les lignes de dégâts des armes et les effets négatifs ne donnent pas de rune.
 
 ## Installation
 
-Prérequis : macOS (l'OCR utilise Apple Vision) et [uv](https://docs.astral.sh/uv/).
+Prérequis : [uv](https://docs.astral.sh/uv/). L'OCR utilise Apple Vision sur macOS et
+[RapidOCR](https://github.com/RapidAI/RapidOCR) (modèles PP-OCRv6 en français) ailleurs ;
+ces modèles sont téléchargés au premier lancement.
 
 ```sh
-brew install uv
+brew install uv                  # macOS
+winget install astral-sh.uv      # Windows
 uv sync
 uv run brisouf
 ```
@@ -143,6 +146,23 @@ uv installe Python 3.12 et les dépendances dans le projet, sans toucher au syst
 (Réglages Système → Confidentialité et sécurité) pour le terminal qui lance l'outil.
 Sans elle, la capture est vide et l'outil l'indique.
 
+### Application Windows
+
+```sh
+uv run scripts/build_windows.py
+```
+
+Construit `E:\Documents\Brisouf\Brisouf.exe` (dossier à garder entier), sans console et
+avec les modèles d'OCR inclus. Le script se lance depuis WSL ou depuis Windows ; il
+nécessite uv côté Windows (PowerShell) :
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+Depuis WSL, le projet est copié dans `%LOCALAPPDATA%\Brisouf\build` puis construit par
+le uv de Windows : PyInstaller ne produit un `.exe` que sous Windows.
+
 ## Fonctionnement de la vision
 
 Analyse de la fenêtre « Résultat du concassage » (`src/brisage/vision/concassage.py`) :
@@ -150,7 +170,7 @@ Analyse de la fenêtre « Résultat du concassage » (`src/brisage/vision/concas
 1. **Cases de runes** repérées à leur couleur de fond, puis regroupées en lignes ;
    la capture est ramenée à une taille de case de référence (écran Retina).
 2. **Quantités** : les chiffres, d'un blanc pur, sont isolés de l'icône (dont les parties
-   blanches sont légèrement grises ou crème), nettoyés, puis lus ensemble par Apple Vision. Chaque nombre est écrit deux fois et les deux lectures
+   blanches sont légèrement grises ou crème), nettoyés, puis lus ensemble par l'OCR. Chaque nombre est écrit deux fois et les deux lectures
    doivent concorder ; en cas de doute la case reste vide (en rouge) plutôt que fausse.
    Un nombre non lu est relu une seconde fois avec un trait épaissi (chiffre d'un pixel
    d'épaisseur posé sur une icône claire, sur une capture réduite).
@@ -168,7 +188,7 @@ La lecture est fiable lorsque les cases font au moins ~36 px dans la capture
 ```
 src/brisage/
   parsing.py         lignes d'achat du chat
-  ocr.py             OCR Apple Vision
+  ocr.py             OCR : Apple Vision (macOS), RapidOCR (ailleurs)
   db.py              base SQLite (journal, résultats, icônes, prix) et migrations
   runes.py           liste des runes (data/runes.json)
   theory.py          brisage théorique : runes attendues, focus, seuil de rentabilité
@@ -200,7 +220,7 @@ uv run pytest
 ```
 
 Les tests de vision et d'OCR s'exécutent sur de vraies captures du jeu, à plusieurs
-échelles, et nécessitent macOS.
+échelles, avec le moteur OCR de la plateforme.
 
 Une capture mal lue fait un bon test : l'ajouter dans `tests/fixtures/` avec les valeurs
 attendues dans `tests/test_vision.py`. Le seuil de blancheur des chiffres
