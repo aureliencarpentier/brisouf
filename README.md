@@ -1,7 +1,8 @@
 # Brisouf
 
-Outil de bureau (macOS) pour suivre la rentabilité du brisage d'objets dans Dofus :
-combien a coûté le craft, quelles runes le brisage a rapportées, et le bénéfice réalisé.
+Outil de bureau (macOS et Windows) pour suivre la rentabilité du brisage d'objets dans
+Dofus : combien a coûté le craft, quelles runes le brisage a rapportées, et le bénéfice
+réalisé.
 
 L'outil reste un **observateur passif** : il lit des captures d'écran, sans jamais
 interagir avec le client du jeu (pas de lecture mémoire, d'interception réseau
@@ -23,7 +24,8 @@ une erreur de lecture ne fausse jamais le journal sans passer par une relecture.
 
 ### Achats
 
-- Capture d'une zone du chat (`⌘⇧⌃4`, ou `Win+Maj+S` sous Windows) puis `⌘V` (`Ctrl+V`) dans l'onglet, ou *Ouvrir une image…*.
+- Capture d'une zone du chat (`⌘⇧⌃4` sur macOS, `Win+Maj+S` sous Windows) puis `⌘V`
+  (`Ctrl+V`) dans l'onglet, ou *Ouvrir une image…*.
 - Les lignes `[00:04] 100 x [Corne de Boufton] (2 800 kamas)` sont reconnues par OCR ;
   les autres messages du chat sont ignorés, y compris ceux qui citent un objet
   (« [00:05] Bouftou : qui vend 10 x [Os de Chafer] (400 kamas) ? »).
@@ -71,9 +73,10 @@ une erreur de lecture ne fausse jamais le journal sans passer par une relecture.
 
 Rentabilité théorique d'un objet avant de le crafter :
 
-- Saisir le nom de l'objet (`⌘F` / `Ctrl+F`) : 3 600 équipements, recherche par morceau de nom,
-  niveau et type affichés dans la liste ; un nom complet tapé ou collé suffit. En cas de
-  faute de frappe, des noms proches sont proposés. L'accueil propose les objets du journal.
+- Saisir le nom de l'objet (`⌘F` / `Ctrl+F`) : 3 600 équipements, recherche par morceau
+  de nom, niveau et type affichés dans la liste ; un nom complet tapé ou collé suffit. En
+  cas de faute de frappe, des noms proches sont proposés. L'accueil propose les objets du
+  journal.
 - Prix d'achat par craft (`30000`, `30 000`, `30k` ou `1,5M`) et coefficient actuel,
   pré-remplis avec le dernier coût du journal et le dernier coefficient brisé pour cet objet.
 - Quatre chiffres clés : meilleur choix (et son avance sur le suivant), kamas attendus,
@@ -110,9 +113,10 @@ Les lignes de dégâts des armes et les effets négatifs ne donnent pas de rune.
   fenêtres d'achat des runes, chaque prix est relevé dès que la fenêtre change.
   *Lire la zone* fait un relevé ponctuel.
 - **Confirmation** : chaque prix enregistré s'affiche en vert (« ✓ Rune Vi : 159 kamas
-  enregistré — rune suivante ») avec un son (Glass) ; un échec s'affiche en rouge avec un
-  autre son (Basso). On peut donc enchaîner les runes sans quitter le jeu des yeux. Une
-  même fenêtre relue (survol) ne sonne pas deux fois ; *Signal sonore* coupe le son.
+  enregistré — rune suivante ») avec un son discret ; un échec s'affiche en rouge avec un
+  autre son (macOS : Glass et Basso ; Windows : clic de l'explorateur et « ding »). On
+  peut donc enchaîner les runes sans quitter le jeu des yeux. Une même fenêtre relue
+  (survol) ne sonne pas deux fois ; *Signal sonore* coupe le son.
 - L'outil lit le nom, le prix moyen et le prix des lots de 1, 10, 100 et 1 000
   (y compris un prix affiché en rouge).
 - **Prix retenu** (par défaut) : moyenne des prix unitaires des lots, en écartant ceux
@@ -142,9 +146,14 @@ uv run brisouf
 
 uv installe Python 3.12 et les dépendances dans le projet, sans toucher au système.
 
-**Autorisation requise** : la capture de zone nécessite *Enregistrement de l'écran*
-(Réglages Système → Confidentialité et sécurité) pour le terminal qui lance l'outil.
-Sans elle, la capture est vide et l'outil l'indique.
+**Capture de zone** :
+
+- macOS : elle nécessite l'autorisation *Enregistrement de l'écran* (Réglages Système →
+  Confidentialité et sécurité) pour le terminal qui lance l'outil.
+- Windows : la fenêtre du jeu doit être visible, en mode fenêtré ou fenêtré sans bordure
+  (une fenêtre réduite ou en plein écran exclusif donne une capture vide).
+
+Une capture vide est signalée par l'outil.
 
 ### Application Windows
 
@@ -153,15 +162,16 @@ uv run scripts/build_windows.py
 ```
 
 Construit `E:\Documents\Brisouf\Brisouf.exe` (dossier à garder entier), sans console et
-avec les modèles d'OCR inclus. Le script se lance depuis WSL ou depuis Windows ; il
-nécessite uv côté Windows (PowerShell) :
+avec les modèles d'OCR inclus : pas de téléchargement au premier lancement. Fermer
+Brisouf avant de reconstruire, sinon Windows bloque le remplacement des fichiers.
 
-```powershell
-powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-```
-
+Le script se lance depuis WSL ou depuis Windows ; il nécessite uv côté Windows
+(`winget install astral-sh.uv`, ou l'installeur officiel dans PowerShell :
+`powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`).
 Depuis WSL, le projet est copié dans `%LOCALAPPDATA%\Brisouf\build` puis construit par
-le uv de Windows : PyInstaller ne produit un `.exe` que sous Windows.
+le uv de Windows : PyInstaller ne produit un `.exe` que sous Windows. Le runtime MSVC
+embarqué est celui de PySide6 (`scripts/brisouf.spec`) : celui du Python installé par uv
+est trop ancien pour Qt, et l'application se fermerait sans message au lancement.
 
 ## Fonctionnement de la vision
 
@@ -170,8 +180,9 @@ Analyse de la fenêtre « Résultat du concassage » (`src/brisage/vision/concas
 1. **Cases de runes** repérées à leur couleur de fond, puis regroupées en lignes ;
    la capture est ramenée à une taille de case de référence (écran Retina).
 2. **Quantités** : les chiffres, d'un blanc pur, sont isolés de l'icône (dont les parties
-   blanches sont légèrement grises ou crème), nettoyés, puis lus ensemble par l'OCR. Chaque nombre est écrit deux fois et les deux lectures
-   doivent concorder ; en cas de doute la case reste vide (en rouge) plutôt que fausse.
+   blanches sont légèrement grises ou crème), nettoyés, puis lus ensemble par l'OCR.
+   Chaque nombre est écrit deux fois et les deux lectures doivent concorder ; en cas de
+   doute la case reste vide (en rouge) plutôt que fausse.
    Un nombre non lu est relu une seconde fois avec un trait épaissi (chiffre d'un pixel
    d'épaisseur posé sur une icône claire, sur une capture réduite).
 3. **Nom et coefficient** : OCR de la fenêtre, texte à gauche des runes.
@@ -198,13 +209,21 @@ src/brisage/
     library.py       reconnaissance et apprentissage des icônes
   ui/                interface PySide6 (un fichier par onglet, capture d'écran, dialogues)
 tests/               tests pytest, avec de vraies captures dans fixtures/
+scripts/
+  build_windows.py   construction de l'application Windows (avec brisouf.spec)
+  import_items.py    génération des données des objets
 ```
 
 ## Données
 
-Tout est stocké localement dans `~/Library/Application Support/Brisage/brisage.db`
-(journal, résultats de brisage, icônes apprises, prix). Les nouvelles versions
-ajoutent leurs colonnes automatiquement, sans perte de données.
+Tout est stocké localement dans `brisage.db` (journal, résultats de brisage, icônes
+apprises, prix) :
+
+- macOS : `~/Library/Application Support/Brisage/`
+- Windows : `%APPDATA%\Brisage\`
+- Linux : `~/.local/share/Brisage/`
+
+Les nouvelles versions ajoutent leurs colonnes automatiquement, sans perte de données.
 
 Les données des objets (`src/brisage/data/items.json`, `rune_effects.json`) sont générées
 depuis le projet voisin `dofus-stuffer` et l'API DofusDB :
