@@ -1,4 +1,6 @@
 import sys
+import unicodedata
+from functools import lru_cache
 
 from PySide6.QtGui import QKeySequence
 
@@ -9,6 +11,16 @@ SCREENSHOT_SHORTCUT = "⌘⇧⌃4" if sys.platform == "darwin" else "Win+Maj+S"
 def shortcut_text(key: QKeySequence.StandardKey) -> str:
     """Raccourci tel que le système l'affiche : « ⌘V » sur macOS, « Ctrl+V » ailleurs."""
     return QKeySequence(key).toString(QKeySequence.SequenceFormat.NativeText)
+
+
+_LIGATURES = str.maketrans({"œ": "oe", "æ": "ae"})
+
+
+@lru_cache(maxsize=None)
+def fold(text: str) -> str:
+    """Texte comparable sans casse ni accents : « Rune Ré Per Terre » → « rune re per terre »."""
+    decomposed = unicodedata.normalize("NFKD", text.casefold().translate(_LIGATURES))
+    return "".join(c for c in decomposed if not unicodedata.combining(c))
 
 
 def kamas(value: int) -> str:

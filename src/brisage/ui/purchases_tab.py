@@ -6,7 +6,6 @@ from PySide6.QtGui import QGuiApplication, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QApplication,
-    QCompleter,
     QFileDialog,
     QFormLayout,
     QHBoxLayout,
@@ -26,6 +25,7 @@ from brisage.ocr import ocr_lines
 from brisage.parsing import Purchase, merge_purchases, parse_purchases
 from brisage.ui import dialogs, theme
 from brisage.ui.format import SCREENSHOT_SHORTCUT, kamas, parse_int, shortcut_text
+from brisage.ui.item_search import ItemSearchEdit
 from brisage.ui.screen import qimage_to_pil
 
 _COLUMNS = ["Heure", "Qté", "Ressource", "Prix (kamas)"]
@@ -77,8 +77,9 @@ class PurchasesTab(QWidget):
         self.total_label = QLabel()
         theme.set_role(self.total_label, "total")
 
-        self.item_edit = QLineEdit()
-        self.item_edit.setPlaceholderText("Objet à crafter puis briser")
+        self.item_edit = ItemSearchEdit(
+            f"Objet à crafter puis briser… ({shortcut_text(QKeySequence.StandardKey.Find)})"
+        )
         self.crafts_spin = QSpinBox()
         self.crafts_spin.setRange(1, 10_000)
         self.crafts_spin.valueChanged.connect(self._refresh_totals)
@@ -102,6 +103,9 @@ class PurchasesTab(QWidget):
 
         shortcut = QShortcut(QKeySequence.StandardKey.Paste, self, activated=self.paste_image)
         shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        QShortcut(QKeySequence.StandardKey.Find, self, activated=self.item_edit.focus_search).setContext(
+            Qt.ShortcutContext.WidgetWithChildrenShortcut
+        )
         self._refresh_completer()
         self._refresh_totals()
 
@@ -205,10 +209,7 @@ class PurchasesTab(QWidget):
         self.per_craft_label.setText(f"{kamas(round(total / self.crafts_spin.value()))} kamas")
 
     def _refresh_completer(self) -> None:
-        completer = QCompleter(self.db.item_names(), self)
-        completer.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
-        completer.setFilterMode(Qt.MatchFlag.MatchContains)
-        self.item_edit.setCompleter(completer)
+        self.item_edit.add_names(self.db.item_names())
 
     # --- Validation ------------------------------------------------------------
 

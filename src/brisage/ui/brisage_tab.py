@@ -9,7 +9,6 @@ from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
     QComboBox,
-    QCompleter,
     QFileDialog,
     QGroupBox,
     QHBoxLayout,
@@ -30,6 +29,7 @@ from PySide6.QtWidgets import (
 from brisage.db import Database, RuneLine
 from brisage.runes import rune_names
 from brisage.ui import dialogs, theme
+from brisage.ui.completion import folded_completer, string_model
 from brisage.ui.format import kamas, parse_int, shortcut_text
 from brisage.ui.screen import qimage_to_pil
 from brisage.ui.watcher import BLANK_HINT, BLANK_TITLE, ZoneWatcher, looks_blank
@@ -100,10 +100,7 @@ class RowEditor(QGroupBox):
             combo = QComboBox()
             combo.setEditable(True)
             combo.addItems([""] + rune_names())
-            completer = QCompleter(rune_names(), combo)
-            completer.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
-            completer.setFilterMode(Qt.MatchFlag.MatchContains)
-            combo.setCompleter(completer)
+            folded_completer(combo.lineEdit(), string_model(rune_names(), combo))
             combo.setCurrentText(slot.rune_name or "")
             combo.currentTextChanged.connect(lambda name, i=i: self._rune_changed(i, name))
             self.table.setCellWidget(i, _RUNE, combo)

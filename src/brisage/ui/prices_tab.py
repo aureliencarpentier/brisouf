@@ -22,7 +22,7 @@ from PySide6.QtWidgets import (
 from brisage.db import Database
 from brisage.runes import match_rune_name, rune_names
 from brisage.ui import dialogs, sound, theme
-from brisage.ui.format import kamas, parse_int
+from brisage.ui.format import fold, kamas, parse_int
 from brisage.ui.watcher import BLANK_HINT, BLANK_TITLE, ZoneWatcher, looks_blank
 from brisage.vision.hdv import DEFAULT_PRICE_MODE, PRICE_MODES, RuneQuote, quote_price, read_purchase_window
 
@@ -217,9 +217,9 @@ class PricesTab(QWidget):
         self._apply_filter(self.filter_edit.text())
 
     def _apply_filter(self, text: str) -> None:
-        needle = text.strip().lower()
+        needle = fold(text.strip())
         for row in range(self.table.rowCount()):
-            self.table.setRowHidden(row, needle not in self.table.item(row, _NAME).text().lower())
+            self.table.setRowHidden(row, needle not in fold(self.table.item(row, _NAME).text()))
 
     def _price_edited(self, item: QTableWidgetItem) -> None:
         if item.column() != _PRICE:

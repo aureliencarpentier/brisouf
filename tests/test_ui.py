@@ -13,6 +13,7 @@ from PySide6.QtWidgets import QApplication  # noqa: E402
 
 from brisage.db import Database  # noqa: E402
 from brisage.parsing import parse_purchases  # noqa: E402
+from brisage.ui.format import fold  # noqa: E402
 from brisage.ui.main_window import MainWindow  # noqa: E402
 
 FIXTURE = Path(__file__).parent / "fixtures" / "chat_achats.png"
@@ -38,7 +39,9 @@ def test_image_to_journal(app, tmp_path):
     assert tab.table.rowCount() == 5
     assert "18\u202f942" in tab.total_label.text()
 
-    tab.item_edit.setText("Coiffe du Bouftou")
+    # Même recherche que l'onglet Recherche : nom complet tapé sans casse → nom exact.
+    tab.item_edit.textEdited.emit("coiffe du bouftou")
+    assert tab.item_edit.text() == "Coiffe du Bouftou"
     tab.crafts_spin.setValue(2)
     assert tab.per_craft_label.text() == "9\u202f471 kamas"
     tab.add_to_journal()
@@ -282,3 +285,26 @@ def test_search_tab_profitability(app, tmp_path):
     assert tab.item is None and tab.pages.currentIndex() == 0
     assert "Bertheuz" in tab.empty_title.text()
     assert tab.suggestions.count() > 2
+
+
+def test_search_fields_ignore_accents(app, tmp_path):
+    window = MainWindow(Database(":memory:"), _settings(tmp_path))
+
+    # Recherche d'objet : « necrotique » trouve les objets en « Nécrotique ».
+    edit = window.search_tab.item_edit
+    edit.textEdited.emit("necrotique")
+    completer = edit.completer()
+    names = [completer.completionModel().index(r, 0).data(completer.completionRole())
+             for r in range(completer.completionModel().rowCount())]
+    assert names and all("nécrotique" in n.casefold() for n in names)
+
+    # Nom complet tapé sans accents : nom exact retrouvé.
+    name = names[0]
+    edit.textEdited.emit(fold(name))
+    assert window.search_tab.item.name == name and edit.text() == name
+
+    # Filtre des prix de runes.
+    prices = window.prices_tab
+    prices.filter_edit.setText("re per")
+    visible = [prices.table.item(r, 0).text() for r in range(prices.table.rowCount()) if not prices.table.isRowHidden(r)]
+    assert "Rune Ré Per Terre" in visible

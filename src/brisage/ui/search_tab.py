@@ -4,11 +4,10 @@ import math
 from difflib import get_close_matches
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QColor, QFont, QKeySequence, QShortcut, QStandardItem, QStandardItemModel
+from PySide6.QtGui import QColor, QFont, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QComboBox,
-    QCompleter,
     QFrame,
     QGridLayout,
     QHBoxLayout,
@@ -28,14 +27,14 @@ from PySide6.QtWidgets import (
 from brisage import theory
 from brisage.db import Database
 from brisage.ui import theme
-from brisage.ui.format import kamas, parse_int, parse_kamas, shortcut_text
+from brisage.ui.format import fold, kamas, parse_int, parse_kamas, shortcut_text
+from brisage.ui.item_search import ItemSearchEdit, find_item
 
 _STRATEGY_COLUMNS = ["Brisage", "Runes obtenues", "Kamas", "Bénéfice", "Rentable dès", "Écart / sans focus"]
 _LINE_COLUMNS = ["Effet", "Jet", "Rune", "Runes", "Prix unitaire", "Valeur"]
 _LINE_PRICE = 4
 _COEFFICIENTS = [*range(10, 201, 10), 250, 300, 400, 500]
 _NO_FOCUS = "Sans focus"
-_NAME_ROLE = Qt.ItemDataRole.UserRole + 1
 _RIGHT = Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
 _GREEN, _RED = QColor(theme.GREEN), QColor(theme.RED)
 _BEST_BG, _CURRENT_BG, _MISSING_BG = theme.GREEN_BG, theme.BLUE_BG, theme.RED_BG
@@ -171,24 +170,10 @@ class SearchTab(QWidget):
         self.item: theory.Item | None = None
 
         # --- Barre de saisie ---------------------------------------------------
-        self.item_edit = QLineEdit()
-        self.item_edit.setPlaceholderText(f"Rechercher un objet… ({shortcut_text(QKeySequence.StandardKey.Find)})")
-        self.item_edit.setClearButtonEnabled(True)
-        model = QStandardItemModel(self)
-        for item in sorted(theory.items().values(), key=lambda i: i.name):
-            row = QStandardItem(f"{item.name}   ·   niv. {item.level}, {item.type}")
-            row.setData(item.name, _NAME_ROLE)
-            model.appendRow(row)
-        completer = QCompleter(model, self)
-        completer.setCompletionRole(_NAME_ROLE)
-        completer.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
-        completer.setFilterMode(Qt.MatchFlag.MatchContains)
-        completer.setMaxVisibleItems(12)
-        completer.activated.connect(self.select_item)
-        self.item_edit.setCompleter(completer)
+        self.item_edit = ItemSearchEdit(f"Rechercher un objet… ({shortcut_text(QKeySequence.StandardKey.Find)})")
+        self.item_edit.item_selected.connect(self._chosen)
         self.item_edit.returnPressed.connect(lambda: self.select_item(self.item_edit.text()))
-        self.item_edit.textEdited.connect(self._typed)
-        QShortcut(QKeySequence.StandardKey.Find, self, activated=self._focus_search).setContext(
+        QShortcut(QKeySequence.StandardKey.Find, self, activated=self.item_edit.focus_search).setContext(
             Qt.ShortcutContext.WidgetWithChildrenShortcut
         )
 
@@ -321,24 +306,14 @@ class SearchTab(QWidget):
         layout.addWidget(table)
         return widget
 
-    def _focus_search(self) -> None:
-        self.item_edit.setFocus()
-        self.item_edit.selectAll()
-
     # --- Sélection -------------------------------------------------------------
 
-    def _find(self, name: str) -> theory.Item | None:
-        catalog = theory.items()
-        wanted = name.strip().casefold()
-        return catalog.get(name) or next((i for n, i in catalog.items() if n.casefold() == wanted), None)
-
-    def _typed(self, text: str) -> None:
-        # Un nom complet tapé ou collé suffit, sans passer par la liste.
-        if (item := self._find(text)) is not None and item is not self.item:
-            self.select_item(item.name)
+    def _chosen(self, name: str) -> None:
+        if self.item is None or self.item.name != name:
+            self.select_item(name)
 
     def select_item(self, name: str) -> None:
-        item = self._find(name)
+        item = find_item(name)
         self.item = item
         self.prefill_label.clear()
         self.prefill_label.hide()
@@ -406,9 +381,11 @@ class SearchTab(QWidget):
         catalog = theory.items()
         if text:
             self.empty_title.setText(f"Aucun objet nommé « {text} »")
-            names = get_close_matches(text, list(catalog), n=5, cutoff=0.5) or [
-                n for n in catalog if text.casefold() in n.casefold()
+            by_key = {fold(n): n for n in catalog}
+            keys = get_close_matches(fold(text), list(by_key), n=5, cutoff=0.5) or [
+                k for k in by_key if fold(text) in k
             ][:5]
+            names = [by_key[k] for k in keys]
             self.empty_hint.setText("Vouliez-vous dire :" if names else "Vérifie l'orthographe du nom.")
         else:
             self.empty_title.setText("Quel objet veux-tu briser ?")
