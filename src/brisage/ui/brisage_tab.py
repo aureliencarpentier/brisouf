@@ -3,7 +3,7 @@
 import numpy as np
 from PIL import Image
 from PySide6.QtCore import QSettings, Qt, Signal
-from PySide6.QtGui import QColor, QGuiApplication, QImage, QKeySequence, QPixmap, QShortcut
+from PySide6.QtGui import QGuiApplication, QImage, QKeySequence, QPixmap, QShortcut
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QApplication,
@@ -29,7 +29,7 @@ from PySide6.QtWidgets import (
 
 from brisage.db import Database, RuneLine
 from brisage.runes import rune_names
-from brisage.ui import dialogs
+from brisage.ui import dialogs, theme
 from brisage.ui.format import kamas, parse_int, shortcut_text
 from brisage.ui.screen import qimage_to_pil
 from brisage.ui.watcher import BLANK_HINT, BLANK_TITLE, ZoneWatcher, looks_blank
@@ -39,7 +39,6 @@ from brisage.vision.library import MATCH_MAX_PIXELS, RuneLibrary, icon_distance
 _COLUMNS = ["", "Rune", "Qté", "Prix unitaire", "Total"]
 _ICON, _RUNE, _QTY, _PRICE, _TOTAL = range(5)
 _RIGHT = Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
-_INVALID = QColor(214, 69, 69, 90)
 def _icon_pixmap(icon: np.ndarray, size: int = 40) -> QPixmap:
     h, w, _ = icon.shape
     data = np.ascontiguousarray(icon)
@@ -133,7 +132,7 @@ class RowEditor(QGroupBox):
         layout.addLayout(header)
         if row.low_resolution:
             warning = QLabel("⚠ Capture en basse résolution : vérifie les quantités, ou agrandis la fenêtre du jeu.")
-            warning.setStyleSheet("color: #e0a030;")
+            theme.set_role(warning, "warning")
             layout.addWidget(warning)
         layout.addWidget(self.table)
         layout.addWidget(self.summary, alignment=Qt.AlignmentFlag.AlignRight)
@@ -203,9 +202,9 @@ class RowEditor(QGroupBox):
             if price is not None:
                 self.table.item(i, _PRICE).setText(kamas(price))
             for col, ok in ((_QTY, qty is not None), (_PRICE, price is not None)):
-                self.table.item(i, col).setBackground(QColor(0, 0, 0, 0) if ok else _INVALID)
+                self.table.item(i, col).setBackground(theme.CLEAR_BG if ok else theme.RED_BG)
             combo = self.table.cellWidget(i, _RUNE)
-            combo.setStyleSheet("" if name else "QComboBox { background: rgba(214, 69, 69, 90); }")
+            combo.setStyleSheet("" if name else f"QComboBox {{ background: {theme.rgba(theme.RED_BG)}; }}")
         self.table.blockSignals(False)
         missing = self.missing()
         suffix = f"  —  à compléter : {', '.join(missing)}" if missing else ""
@@ -254,7 +253,7 @@ class BrisageTab(QWidget):
         image_bar.addWidget(open_btn)
         image_bar.addStretch()
         self.status = QLabel()
-        self.status.setStyleSheet("color: gray;")
+        theme.set_role(self.status, "muted")
 
         self.editors_layout = QVBoxLayout()
         # Sans cela, la zone de défilement écrase les résultats au lieu de défiler.
@@ -267,7 +266,7 @@ class BrisageTab(QWidget):
         scroll.setWidget(container)
 
         self.total_label = QLabel()
-        self.total_label.setStyleSheet("font-size: 16px; font-weight: bold;")
+        theme.set_role(self.total_label, "total")
         clear_btn = QPushButton("Tout ignorer")
         clear_btn.clicked.connect(self.clear)
         self.save_btn = QPushButton("Enregistrer")

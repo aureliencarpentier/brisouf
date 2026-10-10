@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (
 )
 
 from brisage.db import Database, JournalEntry
-from brisage.ui import dialogs
+from brisage.ui import dialogs, theme
 from brisage.ui.format import kamas
 
 _COLUMNS = ["Date", "Objet", "Crafts", "Coût", "Coût / craft", "Coefficient", "Kamas après brisage", "Bénéfice"]
@@ -33,6 +33,7 @@ def _make_table(columns: list[str], stretch: int) -> QTableWidget:
     header.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
     header.setSectionResizeMode(stretch, QHeaderView.ResizeMode.Stretch)
     table.verticalHeader().hide()
+    table.setAlternatingRowColors(True)
     table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
     table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
     return table
@@ -83,7 +84,7 @@ class JournalTab(QWidget):
         journal_layout.addLayout(buttons)
 
         self.results_label = QLabel()
-        self.results_label.setStyleSheet("font-weight: bold;")
+        theme.set_role(self.results_label, "heading")
         self.results_table = _make_table(_RESULT_COLUMNS, stretch=1)
         self.results_table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.results_table.itemSelectionChanged.connect(self._suggest_entry)
@@ -127,7 +128,7 @@ class JournalTab(QWidget):
             ]
             _fill_row(self.table, row, e.id, values, right_from=2)
             if e.profit is not None:
-                color = QColor("#2e9d4f" if e.profit >= 0 else "#d64545")
+                color = QColor(theme.GREEN if e.profit >= 0 else theme.RED)
                 self.table.item(row, _PROFIT_COL).setForeground(color)
 
         results = self.db.results(unassigned_only=True)

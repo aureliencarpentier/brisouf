@@ -24,7 +24,7 @@ from PySide6.QtWidgets import (
 from brisage.db import Database
 from brisage.ocr import ocr_lines
 from brisage.parsing import Purchase, merge_purchases, parse_purchases
-from brisage.ui import dialogs
+from brisage.ui import dialogs, theme
 from brisage.ui.format import SCREENSHOT_SHORTCUT, kamas, parse_int, shortcut_text
 from brisage.ui.screen import qimage_to_pil
 
@@ -67,14 +67,15 @@ class PurchasesTab(QWidget):
         header.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         header.setSectionResizeMode(_NAME, QHeaderView.ResizeMode.Stretch)
         self.table.verticalHeader().hide()
+        self.table.setAlternatingRowColors(True)
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.itemChanged.connect(self._refresh_totals)
 
         self.status = QLabel(_HINT)
-        self.status.setStyleSheet("color: gray;")
+        theme.set_role(self.status, "muted")
 
         self.total_label = QLabel()
-        self.total_label.setStyleSheet("font-size: 16px; font-weight: bold;")
+        theme.set_role(self.total_label, "total")
 
         self.item_edit = QLineEdit()
         self.item_edit.setPlaceholderText("Objet à crafter puis briser")

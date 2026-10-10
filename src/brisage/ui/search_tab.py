@@ -27,6 +27,7 @@ from PySide6.QtWidgets import (
 
 from brisage import theory
 from brisage.db import Database
+from brisage.ui import theme
 from brisage.ui.format import kamas, parse_int, parse_kamas, shortcut_text
 
 _STRATEGY_COLUMNS = ["Brisage", "Runes obtenues", "Kamas", "Bénéfice", "Rentable dès", "Écart / sans focus"]
@@ -36,9 +37,8 @@ _COEFFICIENTS = [*range(10, 201, 10), 250, 300, 400, 500]
 _NO_FOCUS = "Sans focus"
 _NAME_ROLE = Qt.ItemDataRole.UserRole + 1
 _RIGHT = Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
-_GREEN, _RED = QColor("#2e9d4f"), QColor("#d64545")
-# Fonds translucides : lisibles en thème clair comme en thème sombre.
-_BEST_BG, _CURRENT_BG, _MISSING_BG = QColor(46, 157, 79, 45), QColor(60, 120, 220, 45), QColor(214, 69, 69, 50)
+_GREEN, _RED = QColor(theme.GREEN), QColor(theme.RED)
+_BEST_BG, _CURRENT_BG, _MISSING_BG = theme.GREEN_BG, theme.BLUE_BG, theme.RED_BG
 _FOCUS_TIP = "Focus : tout l'objet est converti en {rune}. Cette ligne compte en entier, les autres pour moitié."
 
 
@@ -125,7 +125,7 @@ class KamasEdit(QLineEdit):
 
     def _parse(self, text: str) -> None:
         value = parse_kamas(text)
-        self.setStyleSheet("" if value is not None or not text.strip() else "color: #d64545;")
+        self.setStyleSheet("" if value is not None or not text.strip() else f"color: {theme.RED};")
         if value is not None or not text.strip():
             self._set(value or 0)
 
@@ -141,13 +141,12 @@ class _Tile(QFrame):
     def __init__(self, caption: str):
         super().__init__()
         self.setObjectName("tile")
-        self.setStyleSheet("#tile { border: 1px solid palette(mid); border-radius: 8px; }")
         title = QLabel(caption.upper())
-        title.setStyleSheet("color: gray; font-size: 11px; font-weight: bold;")
+        theme.set_role(title, "caption")
         self.value = QLabel()
         self.value.setStyleSheet("font-size: 20px; font-weight: bold;")
         self.detail = QLabel()
-        self.detail.setStyleSheet("color: gray;")
+        theme.set_role(self.detail, "muted")
         self.detail.setWordWrap(True)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(12, 8, 12, 10)
@@ -219,20 +218,20 @@ class SearchTab(QWidget):
             ]
         ):
             label = QLabel(caption)
-            label.setStyleSheet("color: gray; font-size: 11px;")
+            theme.set_role(label, "caption")
             inputs.addWidget(label, 0, col)
             inputs.addWidget(widget, 1, col)
             inputs.setColumnStretch(col, stretch)
         self.prefill_label = QLabel()
-        self.prefill_label.setStyleSheet("color: gray; font-size: 11px;")
+        theme.set_role(self.prefill_label, "muted")
         self.prefill_label.hide()
 
         # --- Page vide ou objet inconnu --------------------------------------
         self.empty_title = QLabel()
-        self.empty_title.setStyleSheet("font-size: 16px; font-weight: bold;")
+        theme.set_role(self.empty_title, "heading")
         self.empty_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.empty_hint = QLabel()
-        self.empty_hint.setStyleSheet("color: gray;")
+        theme.set_role(self.empty_hint, "muted")
         self.empty_hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.empty_hint.setWordWrap(True)
         self.suggestions = QHBoxLayout()
@@ -246,9 +245,9 @@ class SearchTab(QWidget):
 
         # --- Résultats ---------------------------------------------------------
         self.item_title = QLabel()
-        self.item_title.setStyleSheet("font-size: 18px; font-weight: bold;")
+        theme.set_role(self.item_title, "title")
         self.item_subtitle = QLabel()
-        self.item_subtitle.setStyleSheet("color: gray;")
+        theme.set_role(self.item_subtitle, "muted")
         title_row = QHBoxLayout()
         title_row.addWidget(self.item_title)
         title_row.addWidget(self.item_subtitle, 1, Qt.AlignmentFlag.AlignBottom)
@@ -265,9 +264,7 @@ class SearchTab(QWidget):
 
         self.missing_label = QLabel()
         self.missing_label.setWordWrap(True)
-        self.missing_label.setStyleSheet(
-            "background: rgba(214, 69, 69, 40); border-radius: 6px; padding: 6px 10px;"
-        )
+        theme.set_role(self.missing_label, "alert")
 
         self.strategies_table = _table(_STRATEGY_COLUMNS, stretch=1)
         self.lines_table = _table(_LINE_COLUMNS, stretch=0)
@@ -319,7 +316,7 @@ class SearchTab(QWidget):
         widget = QWidget()
         layout = QVBoxLayout(widget)
         layout.setContentsMargins(0, 6, 0, 0)
-        label = QLabel(f"<b>{title}</b> <span style='color: gray;'>— {hint}</span>")
+        label = QLabel(f"<b>{title}</b> <span style='color: {theme.MUTED};'>— {hint}</span>")
         layout.addWidget(label)
         layout.addWidget(table)
         return widget

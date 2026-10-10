@@ -21,7 +21,7 @@ from PySide6.QtWidgets import (
 
 from brisage.db import Database
 from brisage.runes import match_rune_name, rune_names
-from brisage.ui import dialogs, sound
+from brisage.ui import dialogs, sound, theme
 from brisage.ui.format import kamas, parse_int
 from brisage.ui.watcher import BLANK_HINT, BLANK_TITLE, ZoneWatcher, looks_blank
 from brisage.vision.hdv import DEFAULT_PRICE_MODE, PRICE_MODES, RuneQuote, quote_price, read_purchase_window
@@ -29,9 +29,8 @@ from brisage.vision.hdv import DEFAULT_PRICE_MODE, PRICE_MODES, RuneQuote, quote
 _COLUMNS = ["Rune", "Prix (kamas)", "Source", "Mis à jour"]
 _NAME, _PRICE, _SOURCE, _DATE = range(4)
 _RIGHT = Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
-_HIGHLIGHT = QColor(46, 157, 79, 70)
-_OK_STYLE = "color: rgb(46, 157, 79); font-weight: bold;"
-_ERROR_STYLE = "color: rgb(200, 50, 50); font-weight: bold;"
+_OK_STYLE = f"color: {theme.GREEN}; font-weight: bold;"
+_ERROR_STYLE = f"color: {theme.RED}; font-weight: bold;"
 
 
 class PricesTab(QWidget):
@@ -75,7 +74,7 @@ class PricesTab(QWidget):
         zone_bar.addWidget(QLabel("Prix retenu"))
         zone_bar.addWidget(self.mode_combo)
         self.status = QLabel()  # zone et surveillance
-        self.status.setStyleSheet("color: gray;")
+        theme.set_role(self.status, "muted")
         self.last_reading = QLabel()  # résultat du dernier relevé
 
         self.filter_edit = QLineEdit()
@@ -85,6 +84,7 @@ class PricesTab(QWidget):
         self.table = QTableWidget(0, len(_COLUMNS))
         self.table.setHorizontalHeaderLabels(_COLUMNS)
         self.table.verticalHeader().hide()
+        self.table.setAlternatingRowColors(True)
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         header = self.table.horizontalHeader()
         header.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
@@ -209,7 +209,7 @@ class PricesTab(QWidget):
                 else:
                     item.setTextAlignment(_RIGHT)
                 if name == self._last_updated:
-                    item.setBackground(_HIGHLIGHT)
+                    item.setBackground(theme.GREEN_BG)
                 self.table.setItem(row, col, item)
             if name == self._last_updated:
                 self.table.scrollToItem(self.table.item(row, _NAME))
