@@ -30,9 +30,9 @@ from PySide6.QtWidgets import (
 from brisage.db import Database, RuneLine
 from brisage.runes import rune_names
 from brisage.ui import dialogs
-from brisage.ui.format import kamas, parse_int
+from brisage.ui.format import kamas, parse_int, shortcut_text
 from brisage.ui.screen import qimage_to_pil
-from brisage.ui.watcher import PERMISSION_HINT, ZoneWatcher, looks_blank
+from brisage.ui.watcher import BLANK_HINT, BLANK_TITLE, ZoneWatcher, looks_blank
 from brisage.vision.concassage import ConcassageRow, RuneSlot, analyze, result_signature
 from brisage.vision.library import MATCH_MAX_PIXELS, RuneLibrary, icon_distance
 
@@ -240,7 +240,7 @@ class BrisageTab(QWidget):
         self.auto_save_check = QCheckBox("Enregistrer automatiquement si tout est reconnu")
         self.auto_save_check.setChecked(self.settings.value("auto_save", False, type=bool))
         self.auto_save_check.toggled.connect(lambda on: self.settings.setValue("auto_save", on))
-        paste_btn = QPushButton("Coller une capture (⌘V)")
+        paste_btn = QPushButton(f"Coller une capture ({shortcut_text(QKeySequence.StandardKey.Paste)})")
         paste_btn.clicked.connect(self.paste_image)
         open_btn = QPushButton("Ouvrir une image…")
         open_btn.clicked.connect(self.open_image)
@@ -298,7 +298,7 @@ class BrisageTab(QWidget):
             dialogs.warning(self, "Capture impossible", "Définis d'abord la zone à surveiller.")
             return
         if looks_blank(image):
-            dialogs.warning(self, "Autorisation requise", PERMISSION_HINT)
+            dialogs.warning(self, BLANK_TITLE, BLANK_HINT)
             return
         if not self._analyze(image):
             dialogs.information(
@@ -318,7 +318,7 @@ class BrisageTab(QWidget):
 
     def _capture_blocked(self) -> None:
         self.watch_check.setChecked(False)
-        dialogs.warning(self, "Autorisation requise", PERMISSION_HINT)
+        dialogs.warning(self, BLANK_TITLE, BLANK_HINT)
 
     # --- Import d'images ---------------------------------------------------------
 

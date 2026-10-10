@@ -23,7 +23,7 @@ une erreur de lecture ne fausse jamais le journal sans passer par une relecture.
 
 ### Achats
 
-- Capture d'une zone du chat (`⌘⇧⌃4`) puis `⌘V` dans l'onglet, ou *Ouvrir une image…*.
+- Capture d'une zone du chat (`⌘⇧⌃4`, ou `Win+Maj+S` sous Windows) puis `⌘V` (`Ctrl+V`) dans l'onglet, ou *Ouvrir une image…*.
 - Les lignes `[00:04] 100 x [Corne de Boufton] (2 800 kamas)` sont reconnues par OCR ;
   les autres messages du chat sont ignorés, y compris ceux qui citent un objet
   (« [00:05] Bouftou : qui vend 10 x [Os de Chafer] (400 kamas) ? »).
@@ -71,7 +71,7 @@ une erreur de lecture ne fausse jamais le journal sans passer par une relecture.
 
 Rentabilité théorique d'un objet avant de le crafter :
 
-- Saisir le nom de l'objet (`⌘F`) : 3 600 équipements, recherche par morceau de nom,
+- Saisir le nom de l'objet (`⌘F` / `Ctrl+F`) : 3 600 équipements, recherche par morceau de nom,
   niveau et type affichés dans la liste ; un nom complet tapé ou collé suffit. En cas de
   faute de frappe, des noms proches sont proposés. L'accueil propose les objets du journal.
 - Prix d'achat par craft (`30000`, `30 000`, `30k` ou `1,5M`) et coefficient actuel,

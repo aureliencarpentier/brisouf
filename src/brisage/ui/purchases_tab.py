@@ -25,7 +25,7 @@ from brisage.db import Database
 from brisage.ocr import ocr_lines
 from brisage.parsing import Purchase, merge_purchases, parse_purchases
 from brisage.ui import dialogs
-from brisage.ui.format import kamas, parse_int
+from brisage.ui.format import SCREENSHOT_SHORTCUT, kamas, parse_int, shortcut_text
 from brisage.ui.screen import qimage_to_pil
 
 _COLUMNS = ["Heure", "Qté", "Ressource", "Prix (kamas)"]
@@ -43,7 +43,7 @@ class PurchasesTab(QWidget):
         super().__init__()
         self.db = db
 
-        paste_btn = QPushButton("Coller une capture (⌘V)")
+        paste_btn = QPushButton(f"Coller une capture ({shortcut_text(QKeySequence.StandardKey.Paste)})")
         paste_btn.clicked.connect(self.paste_image)
         open_btn = QPushButton("Ouvrir des images…")
         open_btn.clicked.connect(self.open_image)
@@ -117,7 +117,7 @@ class PurchasesTab(QWidget):
                 self,
                 "Presse-papier vide",
                 "Aucune image dans le presse-papier.\n"
-                "Capture la zone du chat avec ⌘⇧⌃4, puis colle-la ici.",
+                f"Capture la zone du chat avec {SCREENSHOT_SHORTCUT}, puis colle-la ici.",
             )
             return
         self._import_image(qimage_to_pil(qimage))

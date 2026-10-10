@@ -27,7 +27,7 @@ from PySide6.QtWidgets import (
 
 from brisage import theory
 from brisage.db import Database
-from brisage.ui.format import kamas, parse_int, parse_kamas
+from brisage.ui.format import kamas, parse_int, parse_kamas, shortcut_text
 
 _STRATEGY_COLUMNS = ["Brisage", "Runes obtenues", "Kamas", "Bénéfice", "Rentable dès", "Écart / sans focus"]
 _LINE_COLUMNS = ["Effet", "Jet", "Rune", "Runes", "Prix unitaire", "Valeur"]
@@ -173,7 +173,7 @@ class SearchTab(QWidget):
 
         # --- Barre de saisie ---------------------------------------------------
         self.item_edit = QLineEdit()
-        self.item_edit.setPlaceholderText("Rechercher un objet… (⌘F)")
+        self.item_edit.setPlaceholderText(f"Rechercher un objet… ({shortcut_text(QKeySequence.StandardKey.Find)})")
         self.item_edit.setClearButtonEnabled(True)
         model = QStandardItemModel(self)
         for item in sorted(theory.items().values(), key=lambda i: i.name):

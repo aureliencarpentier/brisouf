@@ -23,7 +23,7 @@ from brisage.db import Database
 from brisage.runes import match_rune_name, rune_names
 from brisage.ui import dialogs, sound
 from brisage.ui.format import kamas, parse_int
-from brisage.ui.watcher import PERMISSION_HINT, ZoneWatcher, looks_blank
+from brisage.ui.watcher import BLANK_HINT, BLANK_TITLE, ZoneWatcher, looks_blank
 from brisage.vision.hdv import DEFAULT_PRICE_MODE, PRICE_MODES, RuneQuote, quote_price, read_purchase_window
 
 _COLUMNS = ["Rune", "Prix (kamas)", "Source", "Mis à jour"]
@@ -111,7 +111,7 @@ class PricesTab(QWidget):
         if image is None:
             dialogs.warning(self, "Capture impossible", "Définis d'abord la zone de la fenêtre d'achat.")
         elif looks_blank(image):
-            dialogs.warning(self, "Autorisation requise", PERMISSION_HINT)
+            dialogs.warning(self, BLANK_TITLE, BLANK_HINT)
         else:
             self._read(image, quiet=False)
 
@@ -125,7 +125,7 @@ class PricesTab(QWidget):
 
     def _capture_blocked(self) -> None:
         self.watch_check.setChecked(False)
-        dialogs.warning(self, "Autorisation requise", PERMISSION_HINT)
+        dialogs.warning(self, BLANK_TITLE, BLANK_HINT)
 
     def _read(self, image: Image.Image, quiet: bool) -> None:
         """Lit une fenêtre d'achat ; en surveillance (quiet), les erreurs vont dans la barre d'état."""

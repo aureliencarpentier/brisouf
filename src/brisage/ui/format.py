@@ -1,3 +1,16 @@
+import sys
+
+from PySide6.QtGui import QKeySequence
+
+# Capture d'une zone de l'écran vers le presse-papier.
+SCREENSHOT_SHORTCUT = "⌘⇧⌃4" if sys.platform == "darwin" else "Win+Maj+S"
+
+
+def shortcut_text(key: QKeySequence.StandardKey) -> str:
+    """Raccourci tel que le système l'affiche : « ⌘V » sur macOS, « Ctrl+V » ailleurs."""
+    return QKeySequence(key).toString(QKeySequence.SequenceFormat.NativeText)
+
+
 def kamas(value: int) -> str:
     """1234567 → '1 234 567' (espace fine insécable, comme dans le jeu)."""
     return f"{value:,}".replace(",", "\u202f")

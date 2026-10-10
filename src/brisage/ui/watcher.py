@@ -1,6 +1,7 @@
 """Surveillance d'une zone de l'écran : signale chaque nouvelle image stable."""
 
 import hashlib
+import sys
 from collections.abc import Callable
 
 import numpy as np
@@ -9,16 +10,24 @@ from PySide6.QtCore import QObject, QRect, QSettings, QTimer, Signal
 
 from brisage.ui.screen import ZoneSelector, grab_zone
 
-PERMISSION_HINT = (
-    "La capture est vide : macOS bloque l'enregistrement de l'écran.\n\n"
-    "Autorise ton terminal (ou Brisouf) dans Réglages Système → Confidentialité et sécurité → "
-    "Enregistrement de l'écran, puis relance l'application."
-)
+if sys.platform == "darwin":
+    BLANK_TITLE = "Autorisation requise"
+    BLANK_HINT = (
+        "La capture est vide : macOS bloque l'enregistrement de l'écran.\n\n"
+        "Autorise ton terminal (ou Brisouf) dans Réglages Système → Confidentialité et sécurité → "
+        "Enregistrement de l'écran, puis relance l'application."
+    )
+else:
+    BLANK_TITLE = "Capture vide"
+    BLANK_HINT = (
+        "La capture est vide : la fenêtre du jeu est peut-être réduite, ou en plein écran exclusif.\n\n"
+        "Affiche Dofus en mode fenêtré (ou fenêtré sans bordure), puis réessaie."
+    )
 _INTERVAL_MS = 1000
 
 
 def looks_blank(image: Image.Image) -> bool:
-    """Sans autorisation d'enregistrement de l'écran, macOS renvoie une image unie."""
+    """Image unie : capture bloquée (autorisation macOS) ou fenêtre du jeu invisible."""
     low, high = image.convert("L").getextrema()
     return high - low < 8
 
