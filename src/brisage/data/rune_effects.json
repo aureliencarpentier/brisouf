@@ -1,0 +1,308 @@
+{
+ "111": {
+  "label": "PA",
+  "rune": "Rune Ga Pa",
+  "amount": 1,
+  "power": 100
+ },
+ "112": {
+  "label": "Dommage",
+  "rune": "Rune Do",
+  "amount": 1,
+  "power": 20
+ },
+ "115": {
+  "label": "% Critique",
+  "rune": "Rune Cri",
+  "amount": 1,
+  "power": 10
+ },
+ "117": {
+  "label": "Portée",
+  "rune": "Rune Po",
+  "amount": 1,
+  "power": 51
+ },
+ "118": {
+  "label": "Force",
+  "rune": "Rune Fo",
+  "amount": 1,
+  "power": 1
+ },
+ "119": {
+  "label": "Agilité",
+  "rune": "Rune Age",
+  "amount": 1,
+  "power": 1
+ },
+ "123": {
+  "label": "Chance",
+  "rune": "Rune Cha",
+  "amount": 1,
+  "power": 1
+ },
+ "124": {
+  "label": "Sagesse",
+  "rune": "Rune Sa",
+  "amount": 1,
+  "power": 3
+ },
+ "125": {
+  "label": "Vitalité",
+  "rune": "Rune Vi",
+  "amount": 5,
+  "power": 0.2
+ },
+ "126": {
+  "label": "Intelligence",
+  "rune": "Rune Ine",
+  "amount": 1,
+  "power": 1
+ },
+ "128": {
+  "label": "PM",
+  "rune": "Rune Ga Pme",
+  "amount": 1,
+  "power": 90
+ },
+ "138": {
+  "label": "Puissance",
+  "rune": "Rune Pui",
+  "amount": 1,
+  "power": 2
+ },
+ "158": {
+  "label": "Pod",
+  "rune": "Rune Pod",
+  "amount": 10,
+  "power": 0.25
+ },
+ "160": {
+  "label": "Esquive PA",
+  "rune": "Rune Ré Pa",
+  "amount": 1,
+  "power": 7
+ },
+ "161": {
+  "label": "Esquive PM",
+  "rune": "Rune Ré Pme",
+  "amount": 1,
+  "power": 7
+ },
+ "174": {
+  "label": "Initiative",
+  "rune": "Rune Ini",
+  "amount": 10,
+  "power": 0.1
+ },
+ "176": {
+  "label": "Prospection",
+  "rune": "Rune Prospe",
+  "amount": 1,
+  "power": 3
+ },
+ "178": {
+  "label": "Soin",
+  "rune": "Rune So",
+  "amount": 1,
+  "power": 10
+ },
+ "182": {
+  "label": "Invocation",
+  "rune": "Rune Invo",
+  "amount": 1,
+  "power": 30
+ },
+ "210": {
+  "label": "% Résistance Terre",
+  "rune": "Rune Ré Per Terre",
+  "amount": 1,
+  "power": 6
+ },
+ "211": {
+  "label": "% Résistance Eau",
+  "rune": "Rune Ré Per Eau",
+  "amount": 1,
+  "power": 6
+ },
+ "212": {
+  "label": "% Résistance Air",
+  "rune": "Rune Ré Per Air",
+  "amount": 1,
+  "power": 6
+ },
+ "213": {
+  "label": "% Résistance Feu",
+  "rune": "Rune Ré Per Feu",
+  "amount": 1,
+  "power": 6
+ },
+ "214": {
+  "label": "% Résistance Neutre",
+  "rune": "Rune Ré Per Neutre",
+  "amount": 1,
+  "power": 6
+ },
+ "220": {
+  "label": "Dommages Renvoyés",
+  "rune": "Rune Do Ren",
+  "amount": 1,
+  "power": 5
+ },
+ "225": {
+  "label": "Dommage Pièges",
+  "rune": "Rune Do Pi",
+  "amount": 1,
+  "power": 5
+ },
+ "226": {
+  "label": "Puissance Pièges",
+  "rune": "Rune Per Pi",
+  "amount": 1,
+  "power": 2
+ },
+ "240": {
+  "label": "Résistance Terre",
+  "rune": "Rune Ré Terre",
+  "amount": 1,
+  "power": 2
+ },
+ "241": {
+  "label": "Résistance Eau",
+  "rune": "Rune Ré Eau",
+  "amount": 1,
+  "power": 2
+ },
+ "242": {
+  "label": "Résistance Air",
+  "rune": "Rune Ré Air",
+  "amount": 1,
+  "power": 2
+ },
+ "243": {
+  "label": "Résistance Feu",
+  "rune": "Rune Ré Feu",
+  "amount": 1,
+  "power": 2
+ },
+ "244": {
+  "label": "Résistance Neutre",
+  "rune": "Rune Ré Neutre",
+  "amount": 1,
+  "power": 2
+ },
+ "410": {
+  "label": "Retrait PA",
+  "rune": "Rune Ret Pa",
+  "amount": 1,
+  "power": 7
+ },
+ "412": {
+  "label": "Retrait PM",
+  "rune": "Rune Ret Pme",
+  "amount": 1,
+  "power": 7
+ },
+ "414": {
+  "label": "Dommage Poussée",
+  "rune": "Rune Do Pou",
+  "amount": 1,
+  "power": 5
+ },
+ "416": {
+  "label": "Résistance Poussée",
+  "rune": "Rune Ré Pou",
+  "amount": 1,
+  "power": 2
+ },
+ "418": {
+  "label": "Dommage Critique",
+  "rune": "Rune Do Cri",
+  "amount": 1,
+  "power": 5
+ },
+ "420": {
+  "label": "Résistance Critiques",
+  "rune": "Rune Ré Cri",
+  "amount": 1,
+  "power": 2
+ },
+ "422": {
+  "label": "Dommage Terre",
+  "rune": "Rune Do Terre",
+  "amount": 1,
+  "power": 5
+ },
+ "424": {
+  "label": "Dommage Feu",
+  "rune": "Rune Do Feu",
+  "amount": 1,
+  "power": 5
+ },
+ "426": {
+  "label": "Dommage Eau",
+  "rune": "Rune Do Eau",
+  "amount": 1,
+  "power": 5
+ },
+ "428": {
+  "label": "Dommage Air",
+  "rune": "Rune Do Air",
+  "amount": 1,
+  "power": 5
+ },
+ "430": {
+  "label": "Dommage Neutre",
+  "rune": "Rune Do Neutre",
+  "amount": 1,
+  "power": 5
+ },
+ "752": {
+  "label": "Fuite",
+  "rune": "Rune Fui",
+  "amount": 1,
+  "power": 4
+ },
+ "753": {
+  "label": "Tacle",
+  "rune": "Rune Tac",
+  "amount": 1,
+  "power": 4
+ },
+ "2800": {
+  "label": "% Dommages mêlée",
+  "rune": "Rune Do Per Mé",
+  "amount": 1,
+  "power": 15
+ },
+ "2803": {
+  "label": "% Résistance mêlée",
+  "rune": "Rune Ré Per Mé",
+  "amount": 1,
+  "power": 10
+ },
+ "2804": {
+  "label": "% Dommages distance",
+  "rune": "Rune Do Per Di",
+  "amount": 1,
+  "power": 15
+ },
+ "2807": {
+  "label": "% Résistance distance",
+  "rune": "Rune Ré Per Di",
+  "amount": 1,
+  "power": 10
+ },
+ "2808": {
+  "label": "% Dommages d'armes",
+  "rune": "Rune Do Per Ar",
+  "amount": 1,
+  "power": 15
+ },
+ "2812": {
+  "label": "% Dommages aux sorts",
+  "rune": "Rune Do Per So",
+  "amount": 1,
+  "power": 15
+ }
+}

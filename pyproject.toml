@@ -1,0 +1,25 @@
+[project]
+name = "brisage"
+version = "0.1.0"
+description = "Outil d'aide au brisage d'objets Dofus"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.5.3",
+    "ocrmac>=1.0.1",
+    "opencv-python-headless>=5.0.0.93",
+    "pillow>=12.3.0",
+    "pyside6>=6.11.2",
+]
+
+[project.scripts]
+brisouf = "brisage:main"
+
+[build-system]
+requires = ["uv_build>=0.12.23,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+]
