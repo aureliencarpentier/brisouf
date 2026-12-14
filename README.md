@@ -227,12 +227,46 @@ apprises, prix) :
 
 Les nouvelles versions ajoutent leurs colonnes automatiquement, sans perte de données.
 
-Les données des objets (`src/brisage/data/items.json`, `rune_effects.json`) sont générées
-depuis le projet voisin `dofus-stuffer` et l'API DofusDB :
+### Actualiser les données du jeu
+
+`dofusdb-fetcher` télécharge et valide les données brutes de DofusDB. Le script
+Brisouf importe un export local et applique les règles de brisage aux collections
+complètes `items` et `effects`. Les équipements et les runes proviennent ainsi
+du même export, dont le manifeste fournit la version du jeu.
+
+Avec Rust stable, compiler le binaire `dofusdb` depuis la racine des sources de
+`dofusdb-fetcher` avec `cargo build --locked --workspace --release`. Le binaire
+se trouve dans `target/release/dofusdb` (`dofusdb.exe` sous Windows).
+Si le binaire est déjà compilé, utiliser son chemin directement.
+
+Depuis la racine de Brisouf, voici une mise à jour complète avec les deux
+projets côte à côte, sous macOS ou Linux.
 
 ```sh
-uv run python scripts/import_items.py   # après une mise à jour des données de dofus-stuffer
+dofusdb=../dofus-fetcher/target/release/dofusdb
+export_dir="$(mktemp -d)" &&
+  "$dofusdb" --version &&
+  "$dofusdb" fetch --require-version --out "$export_dir" items effects &&
+  "$dofusdb" validate "$export_dir" &&
+  uv run python scripts/import_items.py --export "$export_dir"
 ```
+
+Utiliser un nouveau répertoire hors du dépôt et des collections sans filtre.
+Si un export complet existe déjà, valider ce répertoire avec
+`dofusdb validate` puis lancer la même commande d'import. Conserver le manifeste
+et ses fichiers bruts ensemble pour pouvoir reproduire l'import de cette
+version. Attendre la fin de l'acquisition avant de lancer l'import.
+
+Vérifier les changements dans `src/brisage/data/` après l'import, en particulier
+les ajouts et retraits de noms de runes signalés par le script. Versionner
+`items.json`, `rune_effects.json` et `runes.json` générés. Brisouf utilise ces
+trois fichiers embarqués, y compris dans sa distribution Windows. Rust et
+l'accès à DofusDB servent uniquement à l'actualisation des données.
+
+Si l'import a été interrompu de force et que `src/brisage/data/.import-items/`
+subsiste, vérifier qu'aucun import n'est actif. Déplacer ce dossier hors de
+`data/` pour conserver les sauvegardes éventuelles, puis relancer l'import
+avec l'export validé.
 
 ## Tests
 
