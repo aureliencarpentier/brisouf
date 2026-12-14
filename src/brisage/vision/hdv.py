@@ -63,7 +63,7 @@ def _infer_missing_lots(rows: list[tuple[int | None, int]]) -> list[tuple[int | 
 
 def read_purchase_window(image: Image.Image) -> RuneQuote | None:
     """Analyse une capture ; None si aucune fenêtre d'achat n'est reconnue."""
-    texts = ocr_boxes(image.convert("RGB"))
+    texts = ocr_boxes(image)
 
     # Le nom est le texte juste au-dessus de « Niv. … ».
     level = next(((t, b) for t, b in texts if _LEVEL_RE.match(t)), None)

@@ -1,18 +1,18 @@
 """Sélection d'une zone de l'écran et capture de cette zone."""
 
-import io
-
 from PIL import Image
-from PySide6.QtCore import QBuffer, QIODevice, QPoint, QRect, Qt, Signal
+from PySide6.QtCore import QPoint, QRect, Qt, Signal
 from PySide6.QtGui import QColor, QCursor, QGuiApplication, QImage, QPainter, QPen
 from PySide6.QtWidgets import QWidget
 
 
 def qimage_to_pil(qimage: QImage) -> Image.Image:
-    buffer = QBuffer()
-    buffer.open(QIODevice.OpenModeFlag.WriteOnly)
-    qimage.save(buffer, "PNG")
-    return Image.open(io.BytesIO(buffer.data().data())).convert("RGB")
+    # Qt aligne chaque ligne sur 4 octets. frombytes copie les pixels avant
+    # la destruction du QImage, sans compression PNG intermédiaire.
+    rgb = qimage.convertToFormat(QImage.Format.Format_RGB888)
+    return Image.frombytes(
+        "RGB", (rgb.width(), rgb.height()), rgb.constBits(), "raw", "RGB", rgb.bytesPerLine()
+    )
 
 
 def grab_zone(rect: QRect) -> Image.Image | None:

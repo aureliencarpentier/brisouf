@@ -109,8 +109,10 @@ Les lignes de dégâts des armes et les effets négatifs ne donnent pas de rune.
 ### Prix des runes
 
 - **Relevé à l'HDV par capture** : *Définir la zone…* autour de la fenêtre d'achat
-  d'une rune, puis *Surveillance automatique* : il suffit d'ouvrir successivement les
-  fenêtres d'achat des runes, chaque prix est relevé dès que la fenêtre change.
+  d'une rune, puis *Surveillance automatique* : il suffit d'ouvrir les
+  fenêtres d'achat des runes, une par une.
+  La zone est capturée toutes les 100 ms. Deux captures stables déclenchent la lecture
+  du prix. Attends la confirmation avant de passer à la rune suivante.
   *Lire la zone* fait un relevé ponctuel.
 - **Confirmation** : chaque prix enregistré s'affiche en vert (« ✓ Rune Vi : 159 kamas
   enregistré — rune suivante ») avec un son discret ; un échec s'affiche en rouge avec un

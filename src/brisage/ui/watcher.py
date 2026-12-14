@@ -39,7 +39,7 @@ def image_signature(image: Image.Image) -> bytes:
 
 
 class ZoneWatcher(QObject):
-    """Zone mémorisée (sous `settings_key`) et surveillée une fois par seconde.
+    """Zone mémorisée (sous `settings_key`) et surveillée à intervalle régulier.
 
     `signature` renvoie None quand la zone ne montre rien d'intéressant ; une
     image n'est émise qu'après deux captures identiques (fenêtre en cours
@@ -57,6 +57,8 @@ class ZoneWatcher(QObject):
         selector_hint: str,
         signature: Callable[[Image.Image], bytes | None] = image_signature,
         parent: QObject | None = None,
+        *,
+        interval_ms: int = _INTERVAL_MS,
     ):
         super().__init__(parent)
         self.settings = settings
@@ -68,7 +70,7 @@ class ZoneWatcher(QObject):
         self._last: bytes | None = None
         self._pending: bytes | None = None
         self.timer = QTimer(self)
-        self.timer.setInterval(_INTERVAL_MS)
+        self.timer.setInterval(interval_ms)
         self.timer.timeout.connect(self._tick)
 
     def select_zone(self) -> None:
@@ -116,6 +118,7 @@ class ZoneWatcher(QObject):
             self._last = self._pending = None
             return
         if signature == self._last:
+            self._pending = None
             return
         if signature != self._pending:
             self._pending = signature

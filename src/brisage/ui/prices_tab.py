@@ -45,7 +45,11 @@ class PricesTab(QWidget):
 
         # Relevé à chaque changement du contenu de la zone (nouvelle fenêtre d'achat).
         self.watcher = ZoneWatcher(
-            settings, "prices_zone", "Trace un rectangle autour de la fenêtre d'achat des runes", parent=self
+            settings,
+            "prices_zone",
+            "Trace un rectangle autour de la fenêtre d'achat des runes",
+            parent=self,
+            interval_ms=100,
         )
         self.watcher.zone_changed.connect(self._refresh_status)
         self.watcher.new_image.connect(lambda image: self._read(image, quiet=True))

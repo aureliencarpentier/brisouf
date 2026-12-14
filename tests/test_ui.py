@@ -165,6 +165,7 @@ def test_prices_from_hdv_window(app, tmp_path, monkeypatch):
     db = Database(":memory:")
     window = MainWindow(db, _settings(tmp_path))
     tab = window.prices_tab
+    assert tab.watcher.timer.interval() == 100
     fixtures = Path(__file__).parent / "fixtures"
     for name in ("hdv_rune_vi.png", "hdv_rune_cri.png", "hdv_rune_vi.png"):
         with Image.open(fixtures / name) as img:
@@ -199,11 +200,24 @@ def test_prices_from_hdv_window(app, tmp_path, monkeypatch):
     assert len(db.rune_prices()) == 2
 
 
+def test_capture_rgb_with_row_padding():
+    from PySide6.QtGui import QColor, QImage
+
+    from brisage.ui.screen import qimage_to_pil
+
+    image = QImage(3, 2, QImage.Format.Format_ARGB32)
+    image.fill(QColor("red"))
+    image.setPixelColor(2, 1, QColor("blue"))
+    result = qimage_to_pil(image)
+    assert result.getpixel((0, 0)) == (255, 0, 0)
+    assert result.getpixel((2, 1)) == (0, 0, 255)
+
+
 def test_zone_watcher_emits_once_per_stable_image(app, tmp_path):
     from brisage.ui.watcher import ZoneWatcher
 
     # Signature de chaque capture successive ; None = rien d'intéressant à l'écran.
-    signatures = iter([None, "A", "A", "A", "B", "B", None, "A", "A"])
+    signatures = iter([None, "A", "A", "A", "B", "A", "B", "B", None, "A", "A"])
     current = {}
 
     def grab():
@@ -216,7 +230,11 @@ def test_zone_watcher_emits_once_per_stable_image(app, tmp_path):
     watcher.grab = grab
     emitted = []
     watcher.new_image.connect(lambda _image: emitted.append(current["sig"]))
-    for _ in range(9):
+    assert watcher.timer.interval() == 1000
+    for _ in range(7):
+        watcher._tick()
+    assert emitted == ["A"]  # Les deux B ne sont pas consécutifs.
+    for _ in range(4):
         watcher._tick()
     # A une fois stable, puis B, puis A à nouveau après la fermeture de la fenêtre.
     assert emitted == ["A", "B", "A"]
